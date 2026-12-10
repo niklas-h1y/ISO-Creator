@@ -4,14 +4,16 @@ A visual, node-based boot image and ISO authoring workbench. Design boot flows, 
 
 ## Current status
 
-The first implementation is a browser-based studio with:
+The app is a browser-based studio with:
 - BIOS / Setup / Start / BSOD screen editors
 - A draggable node graph with typed ports, connections, validation, and control-flow-aware IR
 - NASM real-mode and UEFI-oriented C source previews
 - Project JSON import/export and starter templates
-- A build panel that explains and prepares the external toolchain workflow
+- A client-side BIOS ISO builder (ISO 9660 + El Torito) that produces a downloadable `.iso` without uploading project data
+- Asset inclusion: imported files are packed into the ISO alongside `PROJECT.JSON` and a README
+- A GitHub Pages deployment workflow
 
-**Important:** browser builds do not execute arbitrary native toolchains. To produce a bootable ISO, install NASM, Clang/LLD, OVMF, xorriso, and QEMU and use the generated project with the documented native build steps. The UI never claims an ISO was built when no native compiler ran.
+**Current ISO builder scope:** the in-browser builder creates a BIOS El Torito bootable ISO. Its first-stage boot sector displays the configured Start-screen headline and subtitle; the ISO also contains the editable project JSON and imported assets. It does not yet compile the visual node graph into a complete operating-system kernel. UEFI image creation and QEMU-in-browser preview are not implemented yet.
 
 ## Run locally
 
@@ -43,7 +45,7 @@ For a native build pipeline, install:
 - OVMF (UEFI firmware for testing)
 - QEMU (BIOS and UEFI preview)
 
-See `docs/BUILD_PIPELINE.md` for the intended build contract and safety notes.
+Open the Build panel and choose **Build bootable BIOS ISO**. Download the resulting `.iso` and test it in QEMU or another virtual machine before using physical hardware. See `docs/BUILD_PIPELINE.md` for scope and native build notes.
 
 ## Architecture
 
