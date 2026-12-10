@@ -2,7 +2,7 @@ import type{Project,GraphNode,GraphEdge}from'../model/types';
 import{NODE_CATALOG,definitionFor}from'./nodeCatalog';
 export interface CompilerDiagnostic{severity:'error'|'warning'|'info';code:string;message:string;nodeId?:string}
 export interface CompiledNode{ id:string; instruction:string; category:string; config:Record<string,unknown>; inputs:string[]; outputs:string[]; next:string[];routes:{port:string;target:string;input:string}[] }
-export interface CompiledOsPlan{format:'iso-studio-build-plan';compilerVersion:string;target:string;name:string;architecture:'x86_64';desktop:Record<string,unknown>;packages:string[];services:string[];policies:Record<string,unknown>;boot:Record<string,unknown>;nodes:CompiledNode[];diagnostics:CompilerDiagnostic[];sourceHash:string}
+export interface CompiledOsPlan{format:'iso-studio-build-plan';compilerVersion:string;target:string;name:string;architecture:'x86_64';desktop:Record<string,unknown>;packages:string[];services:string[];policies:Record<string,unknown>;boot:Record<string,unknown>;nodes:CompiledNode[];diagnostics:CompilerDiagnostic[];sourceHash:string;commands:string[]}
 const stable=(v:unknown)=>JSON.stringify(v,Object.keys((v&&typeof v==='object'&&!Array.isArray(v))?v as object:{}).sort());
 function hash(s:string){let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return(h>>>0).toString(16).padStart(8,'0')}
 export function compileOsProject(project:Project):{plan:CompiledOsPlan;diagnostics:CompilerDiagnostic[];ok:boolean;source:string}{
