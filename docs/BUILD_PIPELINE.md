@@ -12,7 +12,7 @@ The browser-side writer creates an ISO 9660 image with an El Torito no-emulation
 
 **Current limitations:** the BIOS first stage is a small display-and-halt boot demo. The visual node graph is serialized into the project JSON but is not yet lowered into executable boot code. The v86 preview boots the actual ISO in an emulated x86 PC; v86's BIOS and WebAssembly runtime are fetched from the upstream v86 host on first use. UEFI ISO generation, a kernel payload, and a second-stage loader are not implemented. The in-browser builder currently rejects the UEFI target rather than generating a misleading image.
 
-## Native build pipeline roadmap
+## Build the real Linux live ISO\n\n1. Open **Build → Build real Linux live ISO** in the web studio, or open the repository's Actions tab and select **Build Linux live ISO**.\n2. Run the workflow manually. It installs a distribution kernel, static BusyBox, GRUB, and xorriso in a clean Ubuntu runner.\n3. Download the `iso-studio-live-linux` artifact from the completed workflow run.\n4. Extract the ISO, choose it in **Preview**, and press **Run ISO**. The emulator has been configured with 128 MB RAM for this workload.\n\nThe image boots a real Linux kernel and starts a BusyBox userspace shell from an initramfs. It is an initial bring-up target: no desktop, persistent storage, package manager, or network setup yet. Changes made in the shell disappear at reboot. The browser-only ISO builder remains a separate demo image and does not compile Linux.\n\n## Native build pipeline roadmap
 
 ### BIOS path
 1. Validate graph and project settings.
