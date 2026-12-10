@@ -1,0 +1,22 @@
+#!/bin/sh
+# Minimal init for the ISO Studio Linux live image.
+export PATH=/bin:/sbin
+/bin/busybox mount -t proc proc /proc
+/bin/busybox mount -t sysfs sysfs /sys
+/bin/busybox mount -t devtmpfs devtmpfs /dev 2>/dev/null || true
+/bin/busybox mount -t devpts devpts /dev/pts 2>/dev/null || true
+/bin/busybox hostname iso-studio
+/bin/busybox clear
+echo
+echo "  ISO STUDIO LIVE LINUX"
+echo "  ---------------------"
+echo "  You are running a real Linux kernel."
+echo "  This is a minimal BusyBox userspace."
+echo
+echo "  Try: uname -a"
+echo "       ls /"
+echo "       cat /proc/cpuinfo"
+echo
+echo "  Type 'poweroff -f' to shut down."
+echo
+exec /bin/busybox sh
