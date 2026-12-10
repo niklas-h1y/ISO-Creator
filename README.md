@@ -1,5 +1,7 @@
 # Custom Bootable ISO Studio
 
+**Open the web app:** https://niklas-h1y.github.io/ISO-Creator/
+
 A visual, node-based boot image and ISO authoring workbench. Design boot flows, edit BIOS/UEFI screens, validate a typed graph, inspect generated assembly/C, and export a reproducible project bundle.
 
 ## Current status
