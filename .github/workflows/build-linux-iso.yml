@@ -1,0 +1,48 @@
+name: Build Linux live ISO
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build-linux-iso:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Linux ISO toolchain
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y linux-image-generic busybox-static grub-pc-bin grub-common xorriso mtools cpio
+      - name: Assemble initramfs and ISO
+        shell: bash
+        run: |
+          set -euxo pipefail
+          ROOT="$PWD/build/rootfs"
+          ISO="$PWD/build/iso"
+          mkdir -p "$ROOT"/{bin,dev,etc,proc,root,sys,tmp,usr/bin,usr/sbin} "$ISO/boot/grub"
+          chmod 1777 "$ROOT/tmp"
+          cp /bin/busybox "$ROOT/bin/busybox"
+          ln -s busybox "$ROOT/bin/sh"
+          cp os/rootfs/init "$ROOT/init"
+          chmod +x "$ROOT/init"
+          KERNEL="$(find /boot -maxdepth 1 -type f -name 'vmlinuz-*' | sort -V | tail -n 1)"
+          test -n "$KERNEL"
+          cp "$KERNEL" "$ISO/boot/vmlinuz"
+          (cd "$ROOT" && find . -print0 | cpio --null -o --format=newc --owner=0:0 | gzip -9) > "$ISO/boot/initramfs.cpio.gz"
+          cat > "$ISO/boot/grub/grub.cfg" <<'GRUB'
+          set timeout=0
+          set default=0
+          terminal_output console
+          menuentry "ISO Studio Live Linux" {
+              linux /boot/vmlinuz console=tty0 console=ttyS0,115200n8 rdinit=/init loglevel=4
+              initrd /boot/initramfs.cpio.gz
+          }
+          GRUB
+          grub-mkrescue -o "$PWD/iso-studio-live-linux.iso" "$ISO"
+          test -s "$PWD/iso-studio-live-linux.iso"
+          file "$PWD/iso-studio-live-linux.iso"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: iso-studio-live-linux
+          path: iso-studio-live-linux.iso
+          if-no-files-found: error
+          retention-days: 14
