@@ -11,9 +11,9 @@ declare global {
     };
     V86?: new (options: Record<string, unknown>) => {
       add_listener?: (name: string, callback: (...args: unknown[]) => void) => void;
-      stop?: () => void;
+      stop?: () => void | Promise<void>;
       run?: () => void;
-      destroy?: () => void;
+      destroy?: () => void | Promise<void>;
     };
   }
 }
@@ -36,7 +36,7 @@ function loadV86():Promise<void>{
 
 export default function EmulatorPreview({builtIso,builtName}:{builtIso?:Blob|null;builtName?:string}){
   const screenRef=useRef<HTMLDivElement>(null);
-  const emulatorRef=useRef<{stop?:()=>void;destroy?:()=>void;run?:()=>void}|null>(null);
+  const emulatorRef=useRef<{stop?:()=>void|Promise<void>;destroy?:()=>void|Promise<void>;run?:()=>void}|null>(null);
   const [file,setFile]=useState<File|null>(null);
   const [status,setStatus]=useState('Choose an ISO or build one in the Build panel.');
   const [busy,setBusy]=useState(false);
