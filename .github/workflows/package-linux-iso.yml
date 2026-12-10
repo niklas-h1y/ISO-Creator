@@ -1,0 +1,32 @@
+name: Package Linux ISO
+on:
+  workflow_dispatch:
+    inputs:
+      manifest:
+        description: Relative path to packaging manifest
+        required: false
+        default: packaging/manifest.example.json
+permissions:
+  contents: read
+jobs:
+  package:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install native ISO toolchain
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y debootstrap squashfs-tools xorriso grub-pc-bin grub-efi-amd64-bin grub-common mtools dosfstools jq
+      - name: Assemble live Linux system and package ISO
+        run: |
+          sudo bash packaging/build-linux-iso.sh "${{ inputs.manifest }}" "$GITHUB_WORKSPACE/dist/iso-studio-linux.iso"
+      - name: Upload bootable ISO and checksum
+        uses: actions/upload-artifact@v4
+        with:
+          name: iso-studio-linux-iso
+          path: |
+            dist/iso-studio-linux.iso
+            dist/iso-studio-linux.iso.sha256
+          if-no-files-found: error
+          retention-days: 14
