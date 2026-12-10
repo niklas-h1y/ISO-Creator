@@ -13,12 +13,13 @@ The app is a browser-based studio with:
 - Project JSON import/export and starter templates
 - A client-side BIOS ISO builder (ISO 9660 + El Torito) with structural verification before download
 - A v86-powered x86 PC preview that boots either the generated ISO or a user-selected local ISO in the browser
+- A separate native Linux live-ISO workflow that packages a real Linux kernel with a BusyBox shell and GRUB
 - Asset inclusion: imported files are packed into the ISO alongside `PROJECT.JSON` and a README
 - A GitHub Pages deployment workflow
 
-**Current ISO builder scope:** the in-browser builder creates a BIOS El Torito bootable ISO. Its first-stage boot sector displays the configured Start-screen headline and subtitle; the ISO also contains the editable project JSON and imported assets. The Preview tab runs the actual ISO using the v86 x86 emulator, including BIOS boot, and the builder verifies the primary volume descriptor, El Torito catalog checksum, boot entry, and 0x55AA boot signature before offering a download. The current first-stage program still halts after displaying its text; it is not a full operating system, and graph nodes are stored in the project but are not yet executed as boot instructions. UEFI image creation is not implemented yet.
+**Current ISO builder scope:** the in-browser builder creates a BIOS El Torito bootable ISO. Its first-stage boot sector displays the configured Start-screen headline and subtitle; the ISO also contains the editable project JSON and imported assets. The Preview tab runs the actual ISO using the v86 x86 emulator, including BIOS boot, and the builder verifies the primary volume descriptor, El Torito catalog checksum, boot entry, and 0x55AA boot signature before offering a download. The browser-generated demo image still halts after displaying its text; it is not a full operating system, and graph nodes are stored as project data. Separately, the repository now has a native GitHub Actions workflow that builds a real Linux-kernel + BusyBox live ISO with GRUB. That Linux image currently boots to a command shell, not a desktop. The browser-only ISO builder and UEFI image creation are still limited.
 
-## Run locally
+## Build a real Linux operating system ISO\n\nThe **Build → Build real Linux live ISO** link opens the repository's GitHub Actions workflow. Run **Build Linux live ISO**, then download the `iso-studio-live-linux` artifact from that workflow run. Select the extracted ISO in the site's **Preview** tab and boot it in v86. This image contains a real Linux kernel and an interactive BusyBox shell; it is an early command-line bring-up image, not yet a graphical desktop distribution. See `os/README.md` for details.\n\n## Run locally
 
 ```bash
 npm install
