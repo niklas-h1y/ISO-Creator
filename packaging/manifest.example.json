@@ -1,0 +1,8 @@
+{
+  "name": "Nova Linux",
+  "base": "Debian stable",
+  "architecture": "x86_64",
+  "desktop": "XFCE",
+  "packages": ["firefox-esr", "vim", "curl", "git"],
+  "services": ["NetworkManager"]
+}
