@@ -80,6 +80,38 @@ function catalog(bootLba: number) {
   return b;
 }
 
+function verifyIsoImage(image: Uint8Array, catalogLba: number, bootLba: number) {
+  const view = new DataView(image.buffer, image.byteOffset, image.byteLength);
+  const sector = (lba: number) => image.subarray(lba * SECTOR, (lba + 1) * SECTOR);
+  if (image.length % SECTOR !== 0) throw new Error('ISO verification failed: image size is not sector-aligned.');
+  const pvd = sector(16);
+  if (pvd[0] !== 1 || new TextDecoder().decode(pvd.subarray(1, 6)) !== 'CD001' || pvd[6] !== 1) {
+    throw new Error('ISO verification failed: primary volume descriptor is missing or malformed.');
+  }
+  const bootRecord = sector(17);
+  if (bootRecord[0] !== 0 || new TextDecoder().decode(bootRecord.subarray(1, 6)) !== 'CD001' ||
+      new TextDecoder().decode(bootRecord.subarray(7, 39)).trim() !== 'EL TORITO SPECIFICATION') {
+    throw new Error('ISO verification failed: El Torito boot record is missing.');
+  }
+  if (view.getUint32(17 * SECTOR + 71, true) !== catalogLba) {
+    throw new Error('ISO verification failed: boot catalog pointer is invalid.');
+  }
+  const catalogSector = sector(catalogLba);
+  let checksum = 0;
+  for (let i = 0; i < 32; i += 2) checksum = (checksum + catalogSector[i] + (catalogSector[i + 1] << 8)) & 0xffff;
+  if (catalogSector[0] !== 1 || catalogSector[30] !== 0x55 || catalogSector[31] !== 0xaa || checksum !== 0) {
+    throw new Error('ISO verification failed: El Torito validation entry checksum is invalid.');
+  }
+  if (catalogSector[32] !== 0x88 || new DataView(catalogSector.buffer, catalogSector.byteOffset).getUint32(42, true) !== bootLba) {
+    throw new Error('ISO verification failed: bootable catalog entry does not point to the boot image.');
+  }
+  const boot = image.subarray(bootLba * SECTOR, bootLba * SECTOR + 512);
+  if (boot.length !== 512 || boot[510] !== 0x55 || boot[511] !== 0xaa) {
+    throw new Error('ISO verification failed: boot image signature 0x55AA is missing.');
+  }
+  if (sector(18)[0] !== 255) throw new Error('ISO verification failed: volume descriptor terminator is missing.');
+}
+
 export interface IsoBuildResult { blob: Blob; fileName: string; bytes: number; includedFiles: number; }
 export function buildBiosIso(project: Project): IsoBuildResult {
   if (project.target !== 'bios') throw new Error('The browser ISO builder currently supports BIOS/El Torito. Switch the project target to BIOS to build this image.');
@@ -137,6 +169,6 @@ export function buildBiosIso(project: Project): IsoBuildResult {
   copyAt(image,rootLba*SECTOR,rootBytes);
   for (const item of filePlacements) copyAt(image,item.lba*SECTOR,item.data);
 
-  const safeName = project.name.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,48) || 'iso-studio';
+  verifyIsoImage(image, catalogLba, bootLba);\n\n  const safeName = project.name.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,48) || 'iso-studio';
   return { blob: new Blob([image], { type: 'application/x-iso9660-image' }), fileName: safeName + '.iso', bytes: image.length, includedFiles: files.length };
 }
