@@ -71,8 +71,10 @@ function safeIsoName(name: string, used: Set<string>) {
 function catalog(bootLba: number) {
   const b = new Uint8Array(SECTOR);
   b[0] = 1; b[1] = 0; b.set(pad('ISO STUDIO EL TORITO', 24), 4);
-  b[32] = 0x88; b[33] = 0; b[34] = 0; b[35] = 0; b[36] = 0; b[37] = 1;
-  new DataView(b.buffer).setUint32(40, bootLba, true);
+  b[30] = 0x55; b[31] = 0xaa;
+  b[32] = 0x88; b[33] = 0; b[34] = 0; b[35] = 0; b[36] = 0;
+  new DataView(b.buffer).setUint16(40, 1, true);
+  new DataView(b.buffer).setUint32(42, bootLba, true);
   let sum = 0; for (let i=0;i<32;i+=2) sum = (sum + b[i] + (b[i+1] << 8)) & 0xffff;
   new DataView(b.buffer).setUint16(28, (-sum) & 0xffff, true);
   return b;
