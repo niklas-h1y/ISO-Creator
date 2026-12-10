@@ -53,8 +53,9 @@ export default function EmulatorPreview({builtIso,builtName}:{builtIso?:Blob|nul
       await loadV86();
       const Constructor=window.V86Starter??window.V86;
       if(!Constructor)throw new Error('v86 loaded but its constructor was not found.');
-      if(!screenRef.current)throw new Error('The emulator display is not ready.');
-      screenRef.current.replaceChildren();
+      const screen=screenRef.current;
+      if(!screen)throw new Error('The emulator display is not ready.');
+      screen.replaceChildren();
       const buffer=await selectedBlob.arrayBuffer();
       const emulator=new Constructor({
         wasm_path:V86_WASM,
@@ -63,7 +64,7 @@ export default function EmulatorPreview({builtIso,builtName}:{builtIso?:Blob|nul
         cdrom:{buffer},
         memory_size:32*1024*1024,
         vga_memory_size:8*1024*1024,
-        screen_container:screenRef.current,
+        screen_container:screen,
         autostart:true
       });
       emulatorRef.current=emulator;
