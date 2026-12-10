@@ -169,6 +169,8 @@ export function buildBiosIso(project: Project): IsoBuildResult {
   copyAt(image,rootLba*SECTOR,rootBytes);
   for (const item of filePlacements) copyAt(image,item.lba*SECTOR,item.data);
 
-  verifyIsoImage(image, catalogLba, bootLba);\n\n  const safeName = project.name.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,48) || 'iso-studio';
+  verifyIsoImage(image, catalogLba, bootLba);
+
+  const safeName = project.name.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,48) || 'iso-studio';
   return { blob: new Blob([image], { type: 'application/x-iso9660-image' }), fileName: safeName + '.iso', bytes: image.length, includedFiles: files.length };
 }
