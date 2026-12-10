@@ -2,7 +2,7 @@ import type { Project } from '../model/types';
 
 const SECTOR = 2048;
 const encoder = new TextEncoder();
-const pad = (s: string, n: number) => encoder.encode(s.slice(0, n).padEnd(n, ' '));
+const pad = (s: string, n: number) => encoder.encode(s.replace(/[^\\x20-\\x7e]/g, '_').slice(0, n).padEnd(n, ' '));
 const put16 = (v: DataView, o: number, n: number) => { v.setUint16(o, n, true); v.setUint16(o + 2, n, false); };
 const put32 = (v: DataView, o: number, n: number) => { v.setUint32(o, n, true); v.setUint32(o + 4, n, false); };
 const putLE32 = (v: DataView, o: number, n: number) => v.setUint32(o, n, true);
