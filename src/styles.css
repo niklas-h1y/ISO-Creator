@@ -24,3 +24,5 @@
 .emulator-info b{font:10px 'DM Mono';letter-spacing:1px;color:#6bd3e8}
 .emulator-info p{margin:7px 0 0;color:#8da2b6;font-size:10px;line-height:1.6}
 @media(max-width:850px){.emulator-heading{align-items:flex-start;flex-direction:column}.emulator-screen{min-height:300px}.emulator-toolbar{font-size:7px}.emulator-status{font-size:8px}}
+
+.wide-btn{text-decoration:none}
