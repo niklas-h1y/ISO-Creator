@@ -6,11 +6,11 @@
 2. In the Inspector, import files under **Assets**. Imported files are embedded in the project and copied into the ISO root directory.
 3. Set the target to **BIOS**.
 4. Open **Build** and choose **Build bootable BIOS ISO**.
-5. Download the generated `.iso` and test it in QEMU or another virtual machine.
+5. Open **Preview** and press **Run ISO** to boot the generated image in v86. You can also choose an existing ISO file in the Preview tab.
 
-The browser-side writer creates an ISO 9660 image with an El Torito no-emulation boot catalog and a 512-byte BIOS boot image. The boot sector prints the configured Start-screen headline and subtitle using BIOS teletype output. The ISO also includes `PROJECT.JSON`, `README.TXT`, `BOOT.BIN`, and uploaded assets. Image construction happens locally in the browser; project contents are not uploaded to a build server.
+The browser-side writer creates an ISO 9660 image with an El Torito no-emulation boot catalog and a 512-byte BIOS boot image. The boot sector prints the configured Start-screen headline and subtitle using BIOS teletype output. The ISO also includes `PROJECT.JSON`, `README.TXT`, `BOOT.BIN`, and uploaded assets. Before download, the builder verifies the PVD, El Torito boot record, catalog validation checksum, bootable entry, and 0x55AA boot signature. Image construction happens locally in the browser; project contents are not uploaded to a build server.
 
-**Current limitations:** the BIOS first stage is a small display-and-halt boot demo. The visual node graph is serialized into the project JSON but is not yet lowered into executable boot code. UEFI ISO generation, a kernel payload, a second-stage loader, and QEMU browser preview are not implemented. The in-browser builder currently rejects the UEFI target rather than generating a misleading image.
+**Current limitations:** the BIOS first stage is a small display-and-halt boot demo. The visual node graph is serialized into the project JSON but is not yet lowered into executable boot code. The v86 preview boots the actual ISO in an emulated x86 PC; v86's BIOS and WebAssembly runtime are fetched from the upstream v86 host on first use. UEFI ISO generation, a kernel payload, and a second-stage loader are not implemented. The in-browser builder currently rejects the UEFI target rather than generating a misleading image.
 
 ## Native build pipeline roadmap
 
@@ -29,7 +29,7 @@ The browser-side writer creates an ISO 9660 image with an El Torito no-emulation
 
 ## Preview and safety
 
-Use QEMU with SeaBIOS for BIOS testing and OVMF for UEFI testing. Test in an isolated VM first.
+Use the in-browser v86 preview or QEMU with SeaBIOS for BIOS testing and OVMF for UEFI testing. Test in an isolated VM first.
 
 ## Compiler correctness
 
